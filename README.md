@@ -1,37 +1,37 @@
 # RenFlix
 
-RenFlix is a full-stack media library for a small, invite-only audience. Members upload their own films and series, watch them across devices, and resume playback from their individual viewing history.
+RenFlix — веб-приложение для личной медиатеки с доступом по приглашениям. Пользователи добавляют свои фильмы и сериалы, смотрят их с разных устройств и продолжают с того места, где остановились.
 
-## What it does
+## Возможности
 
-- **Library and studio:** browse titles, search the catalog, and manage films, seasons, episodes, artwork, and subtitles. Batch uploads can recognize episode numbers from filenames such as `S02E03`.
-- **Upload pipeline:** browser-based FFmpeg processing, progress tracking, and multipart uploads. Finished episodes can appear in the catalog while the rest of the batch is still processing.
-- **Playback:** MP4 with HTTP range requests, HLS where available, alternate audio and subtitles, and per-account progress. The player can switch quality when multiple renditions exist.
-- **Access and operations:** invite-only registration, uploader permissions, and a separately configured administrator for catalog maintenance and activity summaries.
+- **Каталог и студия.** Поиск по медиатеке, управление карточками, сезонами, сериями, обложками и субтитрами. При пакетной загрузке номера сезона и серии распознаются по именам файлов в формате `S02E03`.
+- **Обработка и загрузка.** Видео обрабатывается в браузере через FFmpeg. Интерфейс показывает ход конвертации и отправки файлов по частям. Готовые серии появляются в каталоге по мере загрузки.
+- **Плеер.** Воспроизведение MP4 с перемоткой через HTTP Range и поддержка HLS. Выбор качества, озвучки и субтитров зависит от доступных дорожек и вариантов видео. Прогресс хранится отдельно для каждого зрителя.
+- **Управление доступом.** Регистрация по приглашениям, редактирование релизов их владельцами и отдельная панель администратора для управления каталогом и просмотра активности.
 
-## Architecture
+## Архитектура
 
-| Layer | Implementation |
+| Слой | Технологии |
 | --- | --- |
-| Interface | React, TypeScript, and the Next.js App Router API via Vinext |
-| Runtime | Cloudflare Workers, with Vite for development and builds |
-| Application data | Cloudflare D1 and Drizzle schema/migrations |
-| Media storage | Cloudflare R2 for video, artwork, and subtitle assets |
-| Media processing | FFmpeg compiled to WebAssembly, running in a browser worker |
-| Playback | Native media APIs and hls.js |
+| Интерфейс и маршруты | React, TypeScript, Next.js App Router через Vinext |
+| Среда выполнения и сборка | Cloudflare Workers, Vite |
+| Метаданные, аккаунты и прогресс | Cloudflare D1, схема и миграции Drizzle |
+| Видео, обложки и субтитры | Cloudflare R2 |
+| Обработка видео | FFmpeg в WebAssembly, отдельный поток браузера через Web Worker |
+| Воспроизведение | Встроенные API браузера и hls.js |
 
-Encoding on the uploader’s device keeps long CPU-bound jobs out of the server request path. It also makes conversion speed and memory use device-dependent. Keep the upload tab open during conversion, and use short, rights-cleared clips to try the workflow locally.
+Конвертация на устройстве загрузившего пользователя разгружает сервер, но скорость и расход памяти зависят от устройства. Во время обработки держите вкладку открытой. Для локальной проверки подойдёт короткий ролик, который вы вправе использовать.
 
-## Run locally
+## Локальный запуск
 
-Use Node.js 22.13+ and pnpm.
+Понадобятся Node.js 22.13+ и pnpm.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev --port 3000
 ```
 
-Open [localhost:3000](http://localhost:3000). The development runtime creates local D1 and R2 state. To enable registration, copy [`.env.example`](.env.example) to `.env` and set `REGISTRATION_INVITE_HASH` to the SHA-256 hex hash of your own normalized invitation. Use the prefix `REN` followed by 16 randomly selected characters from `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`. Enter the unhashed invitation on the registration form. See [administration](docs/administration.md) to enable the optional administrator account.
+Откройте [localhost:3000](http://localhost:3000). Среда разработки создаст локальные хранилища D1 и R2. Чтобы включить регистрацию, скопируйте [`.env.example`](.env.example) в `.env` и задайте `REGISTRATION_INVITE_HASH` — SHA-256 в шестнадцатеричном виде от собственного кода приглашения. Используйте префикс `REN` и 16 случайных символов из набора `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`. В форму регистрации вводится исходный код. Настройка необязательного аккаунта администратора описана в [руководстве](docs/administration.md).
 
 ```sh
 pnpm test
@@ -39,13 +39,13 @@ pnpm exec tsc --noEmit
 pnpm build
 ```
 
-The `scripts/test-*-api.mjs` scripts run against a separate local development instance and have additional fixture requirements. The browser worker regression script also needs Chrome.
+Интеграционные скрипты `scripts/test-*-api.mjs` требуют запущенного локального сервера и отдельных тестовых настроек. Для проверки обработки видео в браузере также нужен Chrome.
 
-## Where to start in the code
+## Структура проекта
 
-- `app/studio/` and `app/uploads/` cover adding titles, managing seasons, and tracking upload jobs.
-- `app/watch/`, `app/api/hls/`, and `app/api/media/` cover playback and protected media delivery.
-- `lib/convert-video.ts`, `lib/processing-queue.ts`, and `lib/upload-client.ts` cover browser conversion and upload coordination.
-- `db/schema.ts` and `drizzle/` define persistent state and migrations.
+- `app/studio/` и `app/uploads/` — добавление релизов и управление загрузками.
+- `app/watch/`, `app/api/hls/` и `app/api/media/` — плеер и выдача медиа после проверки доступа.
+- `lib/convert-video.ts`, `lib/processing-queue.ts` и `lib/upload-client.ts` — конвертация, очередь задач и отправка файлов.
+- `db/schema.ts` и `drizzle/` — схема базы и миграции.
 
-This repository contains source code and synthetic test fixtures. It does not include a hosted catalog, media library, or demo credentials. See [third-party notices](public/third-party-notices.txt) for the video processing dependencies.
+В репозитории опубликованы исходники и синтетические тестовые данные. Медиафайлы, рабочая база и учётные данные не входят в копию. Сведения о сторонних компонентах приведены в [уведомлениях](public/third-party-notices.txt).

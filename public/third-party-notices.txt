@@ -1,0 +1,13 @@
+RenFlix video conversion uses ffmpeg.wasm.
+
+@ffmpeg/ffmpeg 0.12.15 — MIT
+Source and license: https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.15/packages/ffmpeg
+
+@ffmpeg/core 0.12.10 — GPL-2.0-or-later, including FFmpeg and codec libraries.
+Source, build instructions and license information:
+https://github.com/ffmpegwasm/ffmpeg.wasm
+https://ffmpegwasm.netlify.app/docs/faq/#what-is-the-license-of-ffmpegwasm
+https://ffmpeg.org/legal.html
+
+The WebAssembly binary is unmodified. It is split into static download chunks
+and reassembled in the browser before loading.

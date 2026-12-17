@@ -1,0 +1,1 @@
+ALTER TABLE `media_variants` ADD `stream_manifest` text;

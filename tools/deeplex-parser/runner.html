@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RenFlix · Парсер Deeplex</title>
+    <link rel="stylesheet" href="runner.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <div class="brand">RenFlix</div>
+          <p class="eyebrow">Импорт из Deeplex</p>
+        </div>
+        <span class="session-badge" id="sessionBadge">Сессия не проверена</span>
+      </header>
+
+      <section class="panel controls-panel">
+        <div class="intro">
+          <h1>Автономный парсер каталога</h1>
+          <p>
+            Работает в вашей обычной авторизованной сессии Chrome. Каждый фильм и каждая серия
+            открываются штатно, поэтому кредиты Deeplex расходуются обычным способом.
+          </p>
+        </div>
+
+        <label class="field field-wide">
+          <span>Коллекция или карточка фильма/сериала</span>
+          <input id="collectionUrl" type="url" autocomplete="off" spellcheck="false" />
+        </label>
+
+        <div class="fields-row">
+          <label class="field">
+            <span>Сколько карточек обработать</span>
+            <input id="limit" type="number" min="1" max="1000" step="1" value="100" />
+          </label>
+          <label class="field">
+            <span>Пауза между видео, мс</span>
+            <input id="delay" type="number" min="500" max="30000" step="100" value="1600" />
+          </label>
+        </div>
+
+        <div class="actions">
+          <button class="button button-primary" id="startButton">Начать сбор</button>
+          <button class="button" id="stopButton" disabled>Остановить</button>
+          <button class="button" id="exportButton" disabled>Скачать JSON</button>
+          <button class="button button-danger" id="clearButton">Очистить результат</button>
+        </div>
+      </section>
+
+      <section class="panel progress-panel">
+        <div class="progress-heading">
+          <div>
+            <p class="eyebrow">Состояние</p>
+            <h2 id="statusTitle">Готов к запуску</h2>
+          </div>
+          <strong id="progressText">0 / 0</strong>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-value" id="progressValue"></div>
+        </div>
+        <p class="status-detail" id="statusDetail">
+          Сначала войдите в Deeplex в обычной вкладке Chrome, затем нажмите «Начать сбор».
+        </p>
+      </section>
+
+      <section class="panel results-panel">
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow">Результат</p>
+            <h2>Найденные фильмы и сериалы</h2>
+          </div>
+          <div class="totals" id="totals">Рабочих ссылок: 0 · Ошибок: 0</div>
+        </div>
+        <div class="empty" id="emptyState">Здесь появятся обработанные карточки.</div>
+        <div class="result-list" id="resultList"></div>
+      </section>
+    </main>
+    <script type="module" src="runner.js"></script>
+  </body>
+</html>

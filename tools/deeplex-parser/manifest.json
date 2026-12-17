@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "RenFlix · Deeplex Parser",
+  "version": "0.2.1",
+  "description": "Собирает разрешённые метаданные и ссылки Deeplex из текущей авторизованной сессии Chrome.",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "scripting",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://watch.deeplex.cc/*",
+    "https://*.deeplex.cc/*"
+  ],
+  "action": {
+    "default_title": "Открыть парсер Deeplex"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}
